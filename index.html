@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11100e">
+<title>운명서재 · 사주풀이</title>
+<style>
+:root{--bg:#11100e;--panel:#1b1915;--gold:#d8b76a;--gold2:#f0d99b;--muted:#aaa18f;--line:#51442c;--text:#f4efe3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#302719 0,#11100e 52%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;min-height:100vh}
+.wrap{width:min(760px,92%);margin:auto;padding:34px 0 60px}.brand{text-align:center;color:var(--gold);letter-spacing:.28em;font-size:12px}.hero{text-align:center;margin:16px 0 30px}.hero h1{font-family:serif;font-size:clamp(32px,7vw,48px);font-weight:500;margin:8px 0;color:var(--gold2)}.hero p{color:var(--muted);font-size:14px;line-height:1.7}
+.card{background:linear-gradient(145deg,#211e18,#171511);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 12px 35px #0004}.card h2{font-size:17px;color:var(--gold2);margin:0 0 18px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;color:var(--muted)}input,select{width:100%;background:#100f0d;color:var(--text);border:1px solid #5b4c32;border-radius:10px;padding:13px;font:inherit;min-height:48px}input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.inline label{display:flex;gap:7px;align-items:center;color:var(--text)}.inline input{width:auto;min-height:0;accent-color:var(--gold)}
+button{width:100%;margin-top:18px;border:0;border-radius:11px;padding:15px;background:linear-gradient(90deg,#b18b42,#ead08b);color:#20190d;font-size:16px;font-weight:750;cursor:pointer}button:hover{filter:brightness(1.08)}
+.note{font-size:12px;color:var(--muted);line-height:1.65;margin:12px 0 0}.error{color:#ffb4a8;font-size:13px;margin-top:12px;display:none}
+#result{display:none}.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.pillar{background:#12110e;border:1px solid var(--line);border-radius:12px;text-align:center;padding:15px 6px}.pillar small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.pillar strong{font-family:serif;color:var(--gold2);font-size:27px;letter-spacing:.08em}.element-list{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:14px}.element{background:#12110e;border:1px solid #403727;border-radius:9px;padding:10px 3px;text-align:center}.element b{display:block;font-size:18px;color:var(--gold2)}.element span{font-size:11px;color:var(--muted)}
+.result-text{color:#e7dfcf;line-height:1.85;font-size:14px}.result-text h3{color:var(--gold2);font-size:15px;margin:18px 0 6px}.footer{text-align:center;color:#827967;font-size:11px;margin-top:26px}
+@media(max-width:520px){.card{padding:17px}.grid{grid-template-columns:1fr}.pillars{gap:6px}.pillar{padding:13px 3px}.pillar strong{font-size:23px}.element-list{gap:4px}.element{padding:9px 1px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">SAJU · 命理</div>
+  <header class="hero">
+    <h1>운명서재</h1>
+    <p>태어난 날짜로 살펴보는 나의 사주<br>태어난 시간을 몰라도 시작할 수 있습니다.</p>
+  </header>
+
+  <section class="card">
+    <h2>나의 정보 입력</h2>
+    <div class="grid">
+      <div class="field full">
+        <label for="calendar">날짜 종류</label>
+        <select id="calendar"><option value="solar">양력</option><option value="lunar">음력</option></select>
+      </div>
+      <div class="field"><label for="year">태어난 연도</label><input id="year" type="number" min="1900" max="2100" placeholder="예: 2008"></div>
+      <div class="field"><label for="month">태어난 월</label><input id="month" type="number" min="1" max="12" placeholder="1~12"></div>
+      <div class="field"><label for="day">태어난 일</label><input id="day" type="number" min="1" max="31" placeholder="1~31"></div>
+      <div class="field"><label for="gender">성별 (선택)</label><select id="gender"><option value="">선택 안 함</option><option value="female">여성</option><option value="male">남성</option></select></div>
+      <div class="field full" id="leapField" style="display:none">
+        <div class="inline"><label><input id="leap" type="checkbox"> 윤달입니다</label></div>
+      </div>
+      <div class="field full">
+        <label>태어난 시간 (선택)</label>
+        <div class="inline"><label><input type="radio" name="timeKnown" value="no" checked> 몰라요</label><label><input type="radio" name="timeKnown" value="yes"> 알고 있어요</label></div>
+      </div>
+      <div class="field full" id="timeField" style="display:none">
+        <label for="hour">태어난 시각</label>
+        <input id="hour" type="time" value="12:00">
+      </div>
+    </div>
+    <button id="analyze">내 사주 확인하기</button>
+    <div class="error" id="error" role="alert"></div>
+    <p class="note">입력한 생년월일은 이 페이지 안에서만 계산에 사용되며 별도 서버로 전송하지 않습니다. 사주 해석은 전통 명리학에 기반한 참고·오락용 콘텐츠입니다.</p>
+  </section>
+
+  <section class="card" id="result">
+    <h2>사주 원국</h2>
+    <div class="pillars" id="pillars"></div>
+    <p class="note" id="dateSummary"></p>
+    <h2 style="margin-top:24px">오행 구성</h2>
+    <div class="element-list" id="elements"></div>
+    <div class="result-text" id="reading"></div>
+    <p class="note" id="timeNotice"></p>
+  </section>
+  <div class="footer">운명서재 · 전통 명리학 참고용 · 결과를 미래의 확정된 사실로 받아들이지 마세요.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@latest/lunar.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const elements=['목','화','토','금','수'];
+const stemElement={'甲':'목','乙':'목','丙':'화','丁':'화','戊':'토','己':'토','庚':'금','辛':'금','壬':'수','癸':'수','갑':'목','을':'목','병':'화','정':'화','무':'토','기':'토','경':'금','신':'금','임':'수','계':'수'};
+const branchElement={'子':'수','丑':'토','寅':'목','卯':'목','辰':'토','巳':'화','午':'화','未':'토','申':'금','酉':'금','戌':'토','亥':'수','자':'수','축':'토','인':'목','묘':'목','진':'토','사':'화','오':'화','미':'토','신':'금','유':'금','술':'토','해':'수'};
+const stemMeaning={'甲':'곧은 성장과 추진력','乙':'유연함과 섬세함','丙':'밝은 표현력과 활력','丁':'집중력과 따뜻함','戊':'안정감과 책임감','己':'세심함과 실용성','庚':'결단력과 원칙','辛':'정교함과 미적 감각','壬':'넓은 시야와 적응력','癸':'관찰력과 직관'};
+$('calendar').addEventListener('change',()=>{$('leapField').style.display=$('calendar').value==='lunar'?'block':'none'});
+document.querySelectorAll('input[name="timeKnown"]').forEach(x=>x.addEventListener('change',()=>{$('timeField').style.display=document.querySelector('input[name="timeKnown"]:checked').value==='yes'?'block':'none'}));
+function showError(msg){$('error').textContent=msg;$('error').style.display='block';$('result').style.display='none'}
+$('analyze').addEventListener('click',()=>{
+  $('error').style.display='none';
+  try{
+    if(typeof Solar==='undefined'||typeof Lunar==='undefined')throw new Error('사주 계산 자료를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');
+    const y=Number($('year').value),m=Number($('month').value),d=Number($('day').value);
+    if(!Number.isInteger(y)||!Number.isInteger(m)||!Number.isInteger(d)||y<1900||y>2100||m<1||m>12||d<1||d>31)throw new Error('생년월일을 올바르게 입력해 주세요.');
+    const known=document.querySelector('input[name="timeKnown"]:checked').value==='yes';
+    let solar;
+    if($('calendar').value==='solar'){
+      const check=new Date(Date.UTC(y,m-1,d));
+      if(check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)throw new Error('존재하지 않는 날짜입니다.');
+      if(known){const [hh,mm]=$('hour').value.split(':').map(Number);solar=Solar.fromYmdHms(y,m,d,hh,mm,0)}
+      else solar=Solar.fromYmdHms(y,m,d,12,0,0);
+    }else{
+      const lm=$('leap').checked?-m:m;
+      const lunar=known?Lunar.fromYmdHms(y,lm,d,...$('hour').value.split(':').map(Number),0):Lunar.fromYmd(y,lm,d);
+      solar=lunar.getSolar();
+      if(!solar)throw new Error('음력 날짜를 확인해 주세요. 윤달 여부도 확인해 주세요.');
+      if(known){const [hh,mm]=$('hour').value.split(':').map(Number);solar=Solar.fromYmdHms(solar.getYear(),solar.getMonth(),solar.getDay(),hh,mm,0)}
+      else solar=Solar.fromYmdHms(solar.getYear(),solar.getMonth(),solar.getDay(),12,0,0);
+    }
+    const lunar=solar.getLunar();
+    const eight=lunar.getEightChar();
+    const vals=[eight.getYear(),eight.getMonth(),eight.getDay()];
+    if(known)vals.push(eight.getTime());
+    const names=known?['년주','월주','일주','시주']:['년주','월주','일주'];
+    $('pillars').innerHTML=vals.map((v,i)=>`<div class="pillar"><small>${names[i]}</small><strong>${v}</strong></div>`).join('');
+    $('dateSummary').textContent=`양력 ${solar.getYear()}년 ${solar.getMonth()}월 ${solar.getDay()}일 · 음력 ${lunar.getYear()}년 ${lunar.getMonth()}월 ${lunar.getDay()}일`;
+    const counts=Object.fromEntries(elements.map(e=>[e,0]));
+    vals.forEach(v=>{for(const ch of v){const e=stemElement[ch]||branchElement[ch];if(e)counts[e]++}});
+    $('elements').innerHTML=elements.map(e=>`<div class="element"><b>${counts[e]}</b><span>${e}</span></div>`).join('');
+    const dayStem=vals[2][0], dominant=elements.slice().sort((a,b)=>counts[b]-counts[a])[0];
+    const dayText=stemMeaning[dayStem]||'자신만의 방식으로 균형을 찾아가는 성향';
+    const balanced=elements.filter(e=>counts[e]>0).length;
+    $('reading').innerHTML=`<h3>일간 중심 성향</h3><p>일주의 천간은 <b>${dayStem}</b>이며, 전통 명리학에서는 이를 바탕으로 자신을 표현하는 기본 기질을 살펴봅니다. 상징적으로는 <b>${dayText}</b>와 연결해 해석합니다.</p><h3>오행 살펴보기</h3><p>이번 계산에서 가장 많이 나타난 오행은 <b>${dominant}</b>입니다. 오행 개수는 원국에 드러난 글자를 단순 집계한 참고값으로, 많고 적음만으로 좋고 나쁨을 판단하지 않습니다. 다섯 오행 중 ${balanced}개가 확인됩니다.</p><h3>일상에서 참고할 점</h3><p>사주 해석은 자신을 돌아보는 하나의 전통적 관점입니다. 공부·진로·관계와 같은 중요한 결정은 실제 경험과 충분한 정보, 본인의 선택을 중심으로 해 주세요.</p>`;
+    $('timeNotice').textContent=known?'태어난 시간을 입력해 네 기둥을 계산했습니다.':'태어난 시간을 모르는 상태로 계산해 시주는 제외했습니다. 따라서 시주에 따라 달라지는 세부 해석은 포함하지 않았습니다.';
+    $('result').style.display='block';$('result').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){showError(e.message||'계산 중 문제가 발생했습니다. 입력값을 확인해 주세요.')}
+});
+</script>
+</body>
+</html>
