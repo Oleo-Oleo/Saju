@@ -23,7 +23,7 @@ button{width:100%;margin-top:18px;border:0;border-radius:11px;padding:15px;backg
   <div class="brand">SAJU · 命理</div>
   <header class="hero">
     <h1>운명서재</h1>
-    <p>태어난 날짜로 살펴보는 나의 사주<br>태어난 시간을 몰라도 시작할 수 있습니다.</p>
+    <p>태어난 날짜를 바탕으로 전통 사주를 간단히 살펴봐요.<br>어려운 말은 쉽게 풀어서 설명해 드립니다.</p>
   </header>
 
   <section class="card">
@@ -51,14 +51,14 @@ button{width:100%;margin-top:18px;border:0;border-radius:11px;padding:15px;backg
     </div>
     <button id="analyze">내 사주 확인하기</button>
     <div class="error" id="error" role="alert"></div>
-    <p class="note">입력한 생년월일은 이 페이지 안에서만 계산에 사용되며 별도 서버로 전송하지 않습니다. 사주 해석은 전통 명리학에 기반한 참고·오락용 콘텐츠입니다.</p>
+    <p class="note">입력한 생년월일은 이 페이지 안에서만 계산에 사용되며 별도 서버로 전송하지 않습니다. 사주는 옛날부터 전해 내려오는 풀이 방법입니다. 재미와 자기 생각을 정리하는 참고용으로만 봐 주세요.</p>
   </section>
 
   <section class="card" id="result">
-    <h2>사주 원국</h2>
-    <div class="pillars" id="pillars"></div>
+    <h2>내 사주 결과</h2>
+    <p class="note">사주는 태어난 해·달·날·시간을 네 부분으로 나누어 살펴봅니다. 각 부분을 어려운 말로 '기둥'이라고 불러요.</p><div class="pillars" id="pillars"></div>
     <p class="note" id="dateSummary"></p>
-    <h2 style="margin-top:24px">오행 구성</h2>
+    <h2 style="margin-top:24px">오행 구성</h2><p class="note">오행은 세상과 사람의 특징을 다섯 가지로 나누어 설명하는 전통 개념입니다. 목은 나무, 화는 불, 토는 흙, 금은 쇠, 수는 물을 뜻합니다.</p>
     <div class="element-list" id="elements"></div>
     <div class="result-text" id="reading"></div>
     <p class="note" id="timeNotice"></p>
@@ -101,7 +101,7 @@ $('analyze').addEventListener('click',()=>{
     const vals=[eight.getYear(),eight.getMonth(),eight.getDay()];
     if(known)vals.push(eight.getTime());
     const names=known?['년주','월주','일주','시주']:['년주','월주','일주'];
-    $('pillars').innerHTML=vals.map((v,i)=>`<div class="pillar"><small>${names[i]}</small><strong>${v}</strong></div>`).join('');
+    $('pillars').innerHTML=vals.map((v,i)=>`<div class="pillar"><small>${names[i]}${({년주:"(태어난 해)",월주:"(태어난 달)",일주:"(태어난 날)",시주:"(태어난 시간)"})[names[i]]}</small><strong>${v}</strong></div>`).join('');
     $('dateSummary').textContent=`양력 ${solar.getYear()}년 ${solar.getMonth()}월 ${solar.getDay()}일 · 음력 ${lunar.getYear()}년 ${lunar.getMonth()}월 ${lunar.getDay()}일`;
     const counts=Object.fromEntries(elements.map(e=>[e,0]));
     vals.forEach(v=>{for(const ch of v){const e=stemElement[ch]||branchElement[ch];if(e)counts[e]++}});
@@ -109,8 +109,22 @@ $('analyze').addEventListener('click',()=>{
     const dayStem=vals[2][0], dominant=elements.slice().sort((a,b)=>counts[b]-counts[a])[0];
     const dayText=stemMeaning[dayStem]||'자신만의 방식으로 균형을 찾아가는 성향';
     const balanced=elements.filter(e=>counts[e]>0).length;
-    $('reading').innerHTML=`<h3>일간 중심 성향</h3><p>일주의 천간은 <b>${dayStem}</b>이며, 전통 명리학에서는 이를 바탕으로 자신을 표현하는 기본 기질을 살펴봅니다. 상징적으로는 <b>${dayText}</b>와 연결해 해석합니다.</p><h3>오행 살펴보기</h3><p>이번 계산에서 가장 많이 나타난 오행은 <b>${dominant}</b>입니다. 오행 개수는 원국에 드러난 글자를 단순 집계한 참고값으로, 많고 적음만으로 좋고 나쁨을 판단하지 않습니다. 다섯 오행 중 ${balanced}개가 확인됩니다.</p><h3>일상에서 참고할 점</h3><p>사주 해석은 자신을 돌아보는 하나의 전통적 관점입니다. 공부·진로·관계와 같은 중요한 결정은 실제 경험과 충분한 정보, 본인의 선택을 중심으로 해 주세요.</p>`;
-    $('timeNotice').textContent=known?'태어난 시간을 입력해 네 기둥을 계산했습니다.':'태어난 시간을 모르는 상태로 계산해 시주는 제외했습니다. 따라서 시주에 따라 달라지는 세부 해석은 포함하지 않았습니다.';
+    const easyMeaning={
+      '甲':'새싹이나 큰 나무처럼 앞으로 나아가려는 모습',
+      '乙':'풀이나 덩굴처럼 주변에 맞춰 유연하게 움직이는 모습',
+      '丙':'햇빛처럼 밝고 활기차게 표현하는 모습',
+      '丁':'촛불처럼 차분하고 따뜻하게 집중하는 모습',
+      '戊':'큰 산처럼 든든하고 안정적인 모습',
+      '己':'밭처럼 주변을 살피고 차근차근 가꾸는 모습',
+      '庚':'단단한 쇠처럼 기준을 세우고 결정을 내리는 모습',
+      '辛':'잘 다듬은 보석처럼 꼼꼼하고 섬세한 모습',
+      '壬':'큰 강이나 바다처럼 생각의 폭이 넓은 모습',
+      '癸':'이슬이나 빗물처럼 조용히 관찰하고 살피는 모습'
+    };
+    const simple=easyMeaning[dayStem]||dayText;
+    const elementNames={목:'나무처럼 자라나는 힘',화:'불처럼 밝게 드러나는 힘',토:'흙처럼 안정감을 주는 힘',금:'쇠처럼 기준을 세우는 힘',수:'물처럼 생각하고 살피는 힘'};
+    $('reading').innerHTML=`<h3>1. 나를 나타내는 글자</h3><p>사주에서는 태어난 날의 가운데 글자를 중요하게 봅니다. 어려운 말로는 '일간'이라고 해요. 이번 결과의 글자는 <b>${dayStem}</b>이고, 옛날 풀이에서는 <b>${simple}</b>에 빗대어 설명합니다.</p><p>이 설명은 성격을 정확히 정해 주는 검사가 아니에요. 나에게 이런 모습이 있는지 가볍게 생각해 보는 정도로 봐 주세요.</p><h3>2. 오행 결과 쉽게 보기</h3><p>다섯 가지 중 이번 결과에서 가장 많이 나온 것은 <b>${dominant}</b>입니다. ${elementNames[dominant]}을 뜻한다고 풀이합니다. 다만 많이 나왔다고 무조건 좋거나, 적게 나왔다고 나쁜 것은 아닙니다.</p><p>이번 계산에서는 다섯 종류 중 <b>${balanced}가지</b>가 확인됐습니다. 글자 수만 세어 본 간단한 결과라서, 이것만으로 운이나 미래를 맞힐 수는 없습니다.</p><h3>3. 기억해 주세요</h3><p>사주는 전통문화 중 하나이며 과학적으로 미래를 확실하게 예측하는 방법은 아닙니다. 공부, 친구 관계, 진로처럼 중요한 일은 사주 결과보다 실제 상황과 자신의 생각을 바탕으로 결정해 주세요.</p>`;
+    $('timeNotice').textContent=known?'태어난 시간을 포함해 네 기둥을 계산했습니다.':'태어난 시간을 몰라서 시간에 해당하는 기둥은 빼고 세 기둥만 계산했습니다. 그래서 시간에 따라 달라질 수 있는 내용은 나오지 않습니다.';
     $('result').style.display='block';$('result').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){showError(e.message||'계산 중 문제가 발생했습니다. 입력값을 확인해 주세요.')}
 });
